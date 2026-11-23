@@ -292,7 +292,9 @@ export const YouPassExamView: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
+      className={`${
+        viewMode === 'exam' ? 'h-screen overflow-hidden' : 'min-h-screen'
+      } flex flex-col font-sans transition-colors duration-200 ${
         eyeProtection ? 'bg-[#F6F7F9] text-[#1D1D1F]' : 'bg-[#FFFFFF] text-[#000000]'
       }`}
     >
@@ -611,87 +613,97 @@ export const YouPassExamView: React.FC = () => {
             />
           ) : null}
 
-          {/* CTA Banner — YouPass promo in exam footer */}
-          {activeQuiz && !isWritingQuiz && allQuestionSlots.length > 0 && !isSubmitted && (
-            <div className="border-t border-[#FFEDD1] bg-[#FFF1E8] px-4 py-2 flex items-center justify-between gap-3 text-xs">
-              <span className="font-semibold text-[#4D2600] text-[11px]">📚 Bài đọc giải thích cực kỳ chi tiết với YouPass</span>
-              <div className="flex items-center gap-2">
-                <button className="px-3 py-1 rounded-full bg-white border border-[#FFEDD1] text-[#4D2600] font-bold text-[10px] hover:bg-[#FFF8F2] transition">
-                  Kho bài tập
-                </button>
-                <button
-                  onClick={() => setIsConfirmModalOpen(true)}
-                  className="px-3 py-1 rounded-full bg-[#FF6D3A] text-white font-bold text-[10px] hover:bg-[#ff581d] transition"
-                >
-                  Nộp bài
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Bottom Question Palette for Reading & Listening */}
+          {/* Bottom Question Palette & CTA Banner for Reading & Listening */}
           {activeQuiz && !isWritingQuiz && allQuestionSlots.length > 0 && (
-            <footer className="h-14 bg-white border-t border-[#ECECEC] px-4 sm:px-8 flex items-center justify-between gap-4 z-30 shadow-xs shrink-0">
-              {/* Question number pills — green-bordered group like YouPass.vn */}
-              <div className="flex items-center gap-1 overflow-x-auto py-1 px-2 rounded-xl border border-[#13A62E]/30 bg-[#F0FDF4]/60">
-                {allQuestionSlots.map((slot) => {
-                  const val = answers[slot.order];
-                  const hasAnswer = typeof val === 'string' && val.trim().length > 0;
-                  const isCurrent = currentQuestionOrder === slot.order;
-                  const ev = isSubmitted
-                    ? evaluateQuestionSlot(
-                        slot.question,
-                        val,
-                        slot.qsType,
-                        slot.order,
-                        answers
-                      )
-                    : null;
+            <footer className="shrink-0 z-30 shadow-xs border-t border-[#ECECEC] bg-white">
+              {/* Row 1: Question number palette */}
+              <div className="h-12 px-4 sm:px-8 flex items-center justify-between gap-4">
+                {/* Question number pills — green-bordered group like YouPass.vn */}
+                <div className="flex items-center gap-1 overflow-x-auto py-1 px-2 rounded-xl border border-[#13A62E]/30 bg-[#F0FDF4]/60">
+                  {allQuestionSlots.map((slot) => {
+                    const val = answers[slot.order];
+                    const hasAnswer = typeof val === 'string' && val.trim().length > 0;
+                    const isCurrent = currentQuestionOrder === slot.order;
+                    const ev = isSubmitted
+                      ? evaluateQuestionSlot(
+                          slot.question,
+                          val,
+                          slot.qsType,
+                          slot.order,
+                          answers
+                        )
+                      : null;
 
-                  return (
+                    return (
+                      <button
+                        key={slot.order}
+                        type="button"
+                        onClick={() => {
+                          setCurrentQuestionOrder(slot.order);
+                          const cardEl = document.getElementById(`q-card-${slot.order}`);
+                          if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }}
+                        className={`w-7 h-7 rounded-full text-xs font-bold transition flex items-center justify-center shrink-0 ${
+                          isSubmitted && ev
+                            ? ev.isCorrect
+                              ? 'bg-[#13A62E] text-white'
+                              : 'bg-[#FF3532] text-white'
+                            : hasAnswer
+                            ? 'bg-[#FF6D3A] text-white shadow-xs'
+                            : isCurrent
+                            ? 'border-2 border-[#FF6D3A] bg-[#FFF1E5] text-[#FF6D3A]'
+                            : 'bg-white text-[#4D2600] border border-[#D1FAE5] hover:bg-[#ECFDF5]'
+                        }`}
+                      >
+                        {slot.order}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-xs text-[#8A8A8E] hidden sm:inline">
+                    Đã làm:{' '}
+                    <strong className="text-[#FF6D3A]">
+                      {answeredCount}/{allQuestionSlots.length}
+                    </strong>
+                  </span>
+                  {!isSubmitted && (
                     <button
-                      key={slot.order}
                       type="button"
-                      onClick={() => {
-                        setCurrentQuestionOrder(slot.order);
-                        const cardEl = document.getElementById(`q-card-${slot.order}`);
-                        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      }}
-                      className={`w-7 h-7 rounded-full text-xs font-bold transition flex items-center justify-center shrink-0 ${
-                        isSubmitted && ev
-                          ? ev.isCorrect
-                            ? 'bg-[#13A62E] text-white'
-                            : 'bg-[#FF3532] text-white'
-                          : hasAnswer
-                          ? 'bg-[#FF6D3A] text-white shadow-xs'
-                          : isCurrent
-                          ? 'border-2 border-[#FF6D3A] bg-[#FFF1E5] text-[#FF6D3A]'
-                          : 'bg-white text-[#4D2600] border border-[#D1FAE5] hover:bg-[#ECFDF5]'
-                      }`}
+                      onClick={() => setIsConfirmModalOpen(true)}
+                      className="px-5 py-1.5 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs shadow-sm transition"
                     >
-                      {slot.order}
+                      Hoàn thành
                     </button>
-                  );
-                })}
+                  )}
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-xs text-[#8A8A8E] hidden sm:inline">
-                  Đã làm:{' '}
-                  <strong className="text-[#FF6D3A]">
-                    {answeredCount}/{allQuestionSlots.length}
-                  </strong>
-                </span>
-                {!isSubmitted && (
-                  <button
-                    type="button"
-                    onClick={() => setIsConfirmModalOpen(true)}
-                    className="px-5 py-2 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs shadow-sm transition"
-                  >
-                    Hoàn thành
-                  </button>
-                )}
-              </div>
+              {/* Row 2: Salmon CTA Banner — YouPass style */}
+              {!isSubmitted && (
+                <div className="border-t border-[#FFD8C2] bg-[#FBC8AA]/60 px-4 py-1.5 flex items-center justify-between gap-3 text-xs">
+                  <span className="font-semibold text-[#4D2600] text-[11px]">
+                    📚 Bài đọc giải thích cực kỳ chi tiết với YouPass
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('catalog')}
+                      className="px-3 py-1 rounded-full bg-white border border-[#FFEDD1] text-[#4D2600] font-bold text-[10px] hover:bg-[#FFF8F2] transition"
+                    >
+                      Kho bài tập
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsConfirmModalOpen(true)}
+                      className="px-3 py-1 rounded-full bg-[#FF6D3A] text-white font-bold text-[10px] hover:bg-[#ff581d] transition"
+                    >
+                      Làm bài này
+                    </button>
+                  </div>
+                </div>
+              )}
             </footer>
           )}
         </>

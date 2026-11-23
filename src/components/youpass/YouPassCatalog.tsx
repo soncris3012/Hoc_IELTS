@@ -67,6 +67,7 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
 
   // Interface chooser modal state (YouPass.vn "Chọn giao diện làm bài")
   const [interfaceModalQuizId, setInterfaceModalQuizId] = useState<number | null>(null);
+  const [interfaceModalQuiz, setInterfaceModalQuiz] = useState<YouPassQuizListItem | null>(null);
   const [selectedInterface, setSelectedInterface] = useState<'practice' | 'exam'>('practice');
   const [statusFilter, setStatusFilter] = useState<'all' | 'unfinished' | 'finished'>('all');
   const [searchInput, setSearchInput] = useState<string>('');
@@ -526,51 +527,143 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
         {/* RIGHT CONTENT GRID */}
         <section className="flex-1 space-y-5">
           {/* Status Pills + Live Search Bar */}
-          <div className="p-4 rounded-2xl bg-white border border-[#FFEDD1] shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              {(
-                [
-                  { id: 'all', label: `Tất cả (${totalCount})` },
-                  { id: 'unfinished', label: 'Bài chưa làm' },
-                  { id: 'finished', label: `Đã làm (${completedQuizIds.size})` },
-                ] as const
-              ).map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setStatusFilter(st.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
-                    statusFilter === st.id
-                      ? 'bg-[#FF6D3A] text-white shadow-xs'
-                      : 'bg-[#FFF8F2] text-[#4D2600] hover:bg-[#FFEBE0]'
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
+          <div className="p-4 rounded-2xl bg-white border border-[#FFEDD1] shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                {(
+                  [
+                    { id: 'all', label: `Tất cả (${totalCount})` },
+                    { id: 'unfinished', label: 'Bài chưa làm' },
+                    { id: 'finished', label: `Đã làm (${completedQuizIds.size})` },
+                  ] as const
+                ).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStatusFilter(st.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+                      statusFilter === st.id
+                        ? 'bg-[#FF6D3A] text-white shadow-xs'
+                        : 'bg-[#FFF8F2] text-[#4D2600] hover:bg-[#FFEBE0]'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+
+              {practiceMode !== 'full' && (
+                <div className="relative w-full sm:w-80">
+                  <Search className="w-4 h-4 text-[#8A8A8E] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Tìm theo tên hoặc mã đề (CAM 15, C20, Lego...)"
+                    className="w-full pl-9 pr-8 py-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFF8F2] text-xs font-semibold focus:border-[#FF6D3A] focus:ring-1 focus:ring-[#FF6D3A] outline-hidden text-[#1D1D1F]"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchInput('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8A8A8E] hover:text-[#1D1D1F]"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
+            {/* Quick Cambridge Book Selector Row */}
             {practiceMode !== 'full' && (
-              <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-[#8A8A8E] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Tìm đề thi theo tên (VD: Lego, Popcorn, C20...)"
-                  className="w-full pl-9 pr-8 py-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFF8F2] text-xs font-semibold focus:border-[#FF6D3A] focus:ring-1 focus:ring-[#FF6D3A] outline-hidden text-[#1D1D1F]"
-                />
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchInput('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8A8A8E] hover:text-[#1D1D1F]"
-                  >
-                    ✕
-                  </button>
-                )}
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-[#F3F4F6] text-xs scrollbar-thin">
+                <span className="text-[11px] font-bold text-[#8A8A8E] shrink-0 mr-1">Bộ Cambridge:</span>
+                {[
+                  { code: '', label: 'Tất cả' },
+                  { code: 'C15', label: '🔥 CAM 15 (Mới)', highlight: true },
+                  { code: 'C20', label: 'CAM 20' },
+                  { code: 'C19', label: 'CAM 19' },
+                  { code: 'C18', label: 'CAM 18' },
+                  { code: 'C17', label: 'CAM 17' },
+                  { code: 'C16', label: 'CAM 16' },
+                  { code: 'C14', label: 'CAM 14' },
+                  { code: 'C13', label: 'CAM 13' },
+                  { code: 'C12', label: 'CAM 12' },
+                  { code: 'C11', label: 'CAM 11' },
+                  { code: 'C10', label: 'CAM 10' },
+                ].map((b) => {
+                  const isSelected =
+                    (debouncedSearch.toUpperCase() === b.code.toUpperCase()) ||
+                    (!debouncedSearch && !b.code);
+                  return (
+                    <button
+                      key={b.label}
+                      type="button"
+                      onClick={() => {
+                        setSearchInput(b.code);
+                        setDebouncedSearch(b.code);
+                        setPage(1);
+                      }}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition shrink-0 ${
+                        isSelected
+                          ? 'bg-[#FF6D3A] text-white shadow-xs'
+                          : b.highlight
+                          ? 'bg-[#FFF1E5] text-[#FF6D3A] border border-[#FF6D3A]/40 hover:bg-[#FFE5D4]'
+                          : 'bg-white text-[#4D2600] border border-[#ECECEC] hover:bg-[#FFF8F2]'
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
+          </div>
+
+          {/* Cambridge 15 Academic Special Feature Banner */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#FFF5EE] via-[#FFF8F2] to-white border border-[#FF6D3A]/30 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="space-y-1 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FF6D3A] text-white text-[10px] font-black uppercase tracking-wide">
+                  🔥 Cambridge IELTS 15 Academic (2020)
+                </span>
+                <span className="text-[11px] font-bold text-[#8A8A8E]">
+                  Trọn bộ 4 Test (Reading • Listening • Writing)
+                </span>
+              </div>
+              <h3 className="text-sm sm:text-base font-black text-[#1D1D1F]">
+                Đã Cập Nhật Trọn Bộ Cambridge 15 (Bản Sách Gốc PDF + Full Audio MP3)
+              </h3>
+              <p className="text-[11px] text-[#6B7280] leading-relaxed max-w-2xl">
+                12 bài Reading (12 Passages kèm highlight đáp án), 16 bài Listening (kèm Audio MP3 & Dictation chép chính tả), và 8 bài Writing Task 1 & 2 (kèm dàn ý Logical Framework & bài mẫu Band 8.0+).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 w-full md:w-auto">
+              <a
+                href="/books/Cambridge_IELTS_15_Academic.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 md:flex-none px-3.5 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:border-[#FF6D3A] text-[#1D1D1F] hover:text-[#FF6D3A] font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#FF6D3A]" />
+                <span>Xem Sách PDF (147 tr.)</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput('C15');
+                  setDebouncedSearch('C15');
+                  setPage(1);
+                }}
+                className="flex-1 md:flex-none px-3.5 py-2 rounded-xl bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-sm"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>Lọc 37 Đề CAM 15</span>
+              </button>
+            </div>
           </div>
 
           {/* Loading State */}
@@ -765,7 +858,10 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
                   <div
                     key={test.id}
                     className="group bg-white rounded-2xl border border-[#FFEDD1] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200 flex flex-col cursor-pointer"
-                    onClick={() => setInterfaceModalQuizId(test.id)}
+                    onClick={() => {
+                      setInterfaceModalQuiz(test);
+                      setInterfaceModalQuizId(test.id);
+                    }}
                   >
                     <div className="aspect-[342/190] relative w-full overflow-hidden bg-[#FFF1E5]">
                       {/* Views badge */}
@@ -826,7 +922,11 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setInterfaceModalQuizId(test.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setInterfaceModalQuiz(test);
+                          setInterfaceModalQuizId(test.id);
+                        }}
                         className="w-full py-2.5 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs transition shadow-sm flex items-center justify-center gap-1.5 mt-2 border-t border-[#F3F4F6] pt-3"
                       >
                         <Play className="w-3.5 h-3.5" />
@@ -901,14 +1001,32 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
 
       {/* Interface Chooser Modal — YouPass.vn "Chọn giao diện làm bài" */}
       {interfaceModalQuizId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setInterfaceModalQuizId(null)}>
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-lg font-black text-[#1D1D1F]">Chọn giao diện làm bài</h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">Chọn giao diện phù hợp với mục tiêu luyện tập của bạn</p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={() => {
+            setInterfaceModalQuizId(null);
+            setInterfaceModalQuiz(null);
+          }}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-[#F3F4F6] pb-3">
+              <div className="pr-2">
+                <span className="text-[11px] font-bold text-[#FF6D3A] line-clamp-1">
+                  {interfaceModalQuiz?.title || 'Đề thi IELTS'}
+                </span>
+                <h3 className="text-lg font-black text-[#1D1D1F] mt-0.5">Chọn giao diện làm bài</h3>
               </div>
-              <button onClick={() => setInterfaceModalQuizId(null)} className="p-1 text-[#8A8A8E] hover:text-[#1D1D1F] transition">
+              <button
+                type="button"
+                onClick={() => {
+                  setInterfaceModalQuizId(null);
+                  setInterfaceModalQuiz(null);
+                }}
+                className="p-1 text-[#8A8A8E] hover:text-[#1D1D1F] transition shrink-0"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -916,34 +1034,52 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedInterface('practice')}
-                className={`p-4 rounded-2xl border-2 text-left transition space-y-2 ${selectedInterface === 'practice' ? 'border-[#13A62E] bg-[#F0FDF4]' : 'border-[#E5E7EB] hover:border-[#13A62E]/40'}`}
+                className={`p-4 rounded-2xl border-2 text-left transition space-y-2 ${
+                  selectedInterface === 'practice'
+                    ? 'border-[#13A62E] bg-[#F0FDF4]'
+                    : 'border-[#E5E7EB] hover:border-[#13A62E]/40'
+                }`}
               >
                 <div className="aspect-video rounded-xl bg-[#F0FDF4] border-2 border-[#13A62E]/30 flex items-center justify-center">
                   <BookOpen className="w-8 h-8 text-[#13A62E]" />
                 </div>
                 <div className="font-extrabold text-sm text-[#1D1D1F]">Giao diện Luyện tập</div>
-                <p className="text-[11px] text-[#6B7280] leading-relaxed">Hỗ trợ tra từ vựng, gợi ý, giải thích chi tiết. Phù hợp để luyện tập hàng ngày.</p>
+                <p className="text-[11px] text-[#6B7280] leading-relaxed">
+                  Hỗ trợ tra từ vựng, gợi ý, giải thích chi tiết. Phù hợp để luyện tập hàng ngày.
+                </p>
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedInterface('exam')}
-                className={`p-4 rounded-2xl border-2 text-left transition space-y-2 ${selectedInterface === 'exam' ? 'border-[#4B63E6] bg-[#EEF2FF]' : 'border-[#E5E7EB] hover:border-[#4B63E6]/40'}`}
+                className={`p-4 rounded-2xl border-2 text-left transition space-y-2 ${
+                  selectedInterface === 'exam'
+                    ? 'border-[#4B63E6] bg-[#EEF2FF]'
+                    : 'border-[#E5E7EB] hover:border-[#4B63E6]/40'
+                }`}
               >
                 <div className="aspect-video rounded-xl bg-[#F5F5F5] border border-[#D1D5DB] flex items-center justify-center">
                   <Monitor className="w-8 h-8 text-[#6B7280]" />
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="font-extrabold text-sm text-[#1D1D1F]">Giao diện Thi thật</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#FF6D3A] text-white text-[10px] font-bold leading-none">Giống 100%</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#4B63E6] text-white text-[10px] font-bold leading-none">
+                    Giống 100%
+                  </span>
                 </div>
-                <p className="text-[11px] text-[#6B7280] leading-relaxed">Mô phỏng 100% giao diện thi máy CDT, giúp làm quen môi trường thi thật.</p>
+                <p className="text-[11px] text-[#6B7280] leading-relaxed">
+                  Mô phỏng 100% giao diện thi máy CDT, giúp làm quen môi trường thi thật.
+                </p>
               </button>
             </div>
             <button
               type="button"
               onClick={() => {
-                onLaunchQuiz(interfaceModalQuizId, practiceMode === 'dictation' ? 'dictation' : 'normal');
+                onLaunchQuiz(
+                  interfaceModalQuizId,
+                  practiceMode === 'dictation' ? 'dictation' : 'normal'
+                );
                 setInterfaceModalQuizId(null);
+                setInterfaceModalQuiz(null);
               }}
               className="w-full py-3 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-sm transition shadow-sm flex items-center justify-center gap-2"
             >

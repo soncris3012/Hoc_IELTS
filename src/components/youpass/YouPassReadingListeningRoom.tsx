@@ -573,11 +573,11 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
             {isListening ? (
               <div className="space-y-5">
                 {/* Real YouPass CMS Audio Player */}
-                {currentPart?.file_id ? (
+                {currentPart?.file_id || currentPart?.local_audio ? (
                   <div className="p-4 rounded-2xl bg-white border border-[#FFEDD1] shadow-xs space-y-3">
                     <audio
                       ref={audioRef}
-                      src={getYouPassAssetUrl(currentPart.file_id)}
+                      src={currentPart.local_audio || getYouPassAssetUrl(currentPart.file_id)}
                       onTimeUpdate={handleAudioTimeUpdate}
                       onLoadedMetadata={() => {
                         if (audioRef.current) setAudioDuration(audioRef.current.duration || 0);

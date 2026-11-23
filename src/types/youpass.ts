@@ -131,6 +131,7 @@ export interface YouPassPart {
   sort?: number;
   content?: string | null;
   file_id?: string | null;
+  local_audio?: string | null;
   listen_from?: number | null;
   listen_to?: number | null;
   instruction?: string | null;
