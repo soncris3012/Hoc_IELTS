@@ -157,7 +157,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
             className="px-4 py-2 rounded-full bg-[#13A62E] hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shrink-0"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>{savedNotice ? 'Đã lưu tiến độ Speaking!' : 'Hoàn thành chủ đề này'}</span>
+            <span>{savedNotice ? 'Đã lưu' : 'Hoàn thành'}</span>
           </button>
         )}
       </div>
@@ -168,11 +168,11 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-white rounded-2xl border border-[#FFEDD1] p-4 space-y-3 shadow-2xs">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FF6D3A]">
-              Danh sách câu hỏi ({questions.length} câu)
+              Câu hỏi ({questions.length})
             </h3>
 
             {questions.length === 0 ? (
-              <p className="text-xs text-[#8A8A8E] py-4">Chủ đề này chưa có câu hỏi chi tiết.</p>
+              <p className="text-xs text-[#8A8A8E] py-4">Chưa có câu hỏi.</p>
             ) : (
               <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
                 {questions.map((q, idx) => {
@@ -208,7 +208,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[#4D2600]">
                 <Volume2 className="w-4 h-4 text-[#FF6D3A]" />
-                <span>Phòng Thu Luyện Nói</span>
+                <span>Ghi âm</span>
               </div>
               <span className="px-3 py-1 rounded-full bg-[#FFF8F2] border border-[#FFEDD1] font-mono text-xs font-bold text-[#FF6D3A] flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
                   className="flex-1 py-2.5 px-4 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs transition"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Bắt đầu ghi âm trả lời</span>
+                  <span>Ghi âm</span>
                 </button>
               ) : (
                 <button
@@ -239,7 +239,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
                   className="flex-1 py-2.5 px-4 rounded-full bg-[#FF3532] hover:bg-rose-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 animate-pulse transition"
                 >
                   <Square className="w-4 h-4 fill-white" />
-                  <span>Dừng ghi âm ({formatSecondsHMS(elapsedSec).slice(3)})</span>
+                  <span>Dừng ({formatSecondsHMS(elapsedSec).slice(3)})</span>
                 </button>
               )}
             </div>
@@ -247,7 +247,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
             {recordedUrl && (
               <div className="p-3 rounded-xl bg-[#E8F8EC]/60 border border-[#13A62E]/30 space-y-1.5">
                 <span className="text-[11px] font-bold text-[#13A62E] flex items-center gap-1">
-                  <Play className="w-3 h-3" /> Nghe lại giọng nói của bạn:
+                  <Play className="w-3 h-3" /> Nghe lại:
                 </span>
                 <audio controls src={recordedUrl} className="w-full h-9" />
               </div>
@@ -261,7 +261,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#FF6D3A]" />
               <h3 className="font-black text-base text-[#1D1D1F]">
-                Gợi Ý Trả Lời & Từ Vựng Band 8.0+ (YouPass)
+                Gợi ý trả lời & Từ vựng
               </h3>
             </div>
             {topic.thumbnail && (
@@ -291,7 +291,7 @@ export const YouPassSpeakingStudio: React.FC<YouPassSpeakingStudioProps> = ({
           ) : (
             <div className="py-10 text-center space-y-2 text-xs text-[#8A8A8E]">
               <BookOpen className="w-8 h-8 text-[#CBD5E1] mx-auto" />
-              <p>Chọn một câu hỏi ở cột bên trái để xem bài mẫu và từ vựng chi tiết.</p>
+              <p>Chọn một câu hỏi để xem gợi ý.</p>
             </div>
           )}
         </div>

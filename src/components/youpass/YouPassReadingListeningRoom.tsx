@@ -588,7 +588,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-[#4D2600]">
                         <Headphones className="w-4 h-4 text-[#FF6D3A]" />
-                        <span>Audio Chuẩn YouPass</span>
+                        <span>Audio</span>
                       </div>
 
                       {/* Speed pills */}
@@ -689,7 +689,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                     }`}
                   >
                     <Mic className="w-3.5 h-3.5" />
-                    <span>Luyện Dictation (Nghe & Gõ)</span>
+                    <span>Luyện Dictation</span>
                   </button>
                 </div>
 
@@ -698,7 +698,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                   <div className="bg-white rounded-2xl border border-[#FFEDD1] p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-[#ECECEC] pb-2">
                       <span className="text-xs font-bold text-[#4D2600]">
-                        Bấm vào từng câu để tua audio tới đúng giây đó
+                        Transcript
                       </span>
                       <button
                         type="button"
@@ -708,12 +708,12 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                         {showTranscript ? (
                           <>
                             <EyeOff className="w-3 h-3" />
-                            <span>Ẩn Transcript</span>
+                            <span>Ẩn</span>
                           </>
                         ) : (
                           <>
                             <Eye className="w-3 h-3" />
-                            <span>Hiện Transcript</span>
+                            <span>Hiện</span>
                           </>
                         )}
                       </button>
@@ -722,13 +722,12 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                     {!showTranscript ? (
                       <div className="py-8 text-center space-y-2 text-xs text-[#8A8A8E]">
                         <Headphones className="w-8 h-8 text-[#CBD5E1] mx-auto" />
-                        <p>Transcript đang được ẩn để bạn tập trung nghe như thi thật.</p>
                         <button
                           type="button"
                           onClick={() => setShowTranscript(true)}
                           className="px-4 py-1.5 rounded-full bg-[#FFF1E5] text-[#FF6D3A] font-bold"
                         >
-                          Mở Transcript để kiểm tra
+                          Mở Transcript
                         </button>
                       </div>
                     ) : dictationLines.length > 0 ? (
@@ -822,7 +821,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                             >
                               <Play className="w-4 h-4" />
                               <span>
-                                Nghe đoạn [{formatSecondsHMS(cur.from).slice(3)} –{' '}
+                                Nghe [{formatSecondsHMS(cur.from).slice(3)} –{' '}
                                 {formatSecondsHMS(cur.to).slice(3)}]
                               </span>
                             </button>
@@ -830,7 +829,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                             <textarea
                               value={dictationInput}
                               onChange={(e) => setDictationInput(e.target.value)}
-                              placeholder="Gõ lại chính xác câu tiếng Anh bạn vừa nghe được..."
+                              placeholder="Nhập nội dung nghe..."
                               className="w-full h-24 p-3 rounded-xl border border-[#CBD5E1] bg-[#FFF8F2] text-xs sm:text-sm outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 resize-none"
                             />
 
@@ -841,7 +840,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                                 className="px-4 py-2 rounded-xl bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-bold text-xs flex items-center gap-1.5 transition"
                               >
                                 <Check className="w-3.5 h-3.5" />
-                                <span>Kiểm tra đáp án</span>
+                                <span>Kiểm tra</span>
                               </button>
                               <button
                                 type="button"
@@ -856,7 +855,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                                 }}
                                 className="px-4 py-2 rounded-xl bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F8F8F8] font-bold text-xs transition"
                               >
-                                Câu tiếp theo →
+                                Tiếp theo →
                               </button>
                             </div>
 
@@ -927,8 +926,8 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                                 {assignedOption
                                   ? `${assignedOption}. ${assignedObj?.text || ''}`
                                   : selectedHeading
-                                  ? `Bấm để gán "${selectedHeading.option}. ${selectedHeading.text}" vào đây`
-                                  : `[Drop Zone ${matchingQ.order}] Chọn 1 Heading bên phải rồi bấm vào đây (${matchingQ.text})`}
+                                  ? `Gán: ${selectedHeading.option}`
+                                  : `Chọn Heading (${matchingQ.text || matchingQ.order})`}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
@@ -1004,7 +1003,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                     dangerouslySetInnerHTML={{ __html: sanitizeYouPassHtml(currentPart.content) }}
                   />
                 ) : (
-                  <p className="text-xs text-[#8A8A8E]">Đang tải nội dung bài đọc...</p>
+                  <p className="text-xs text-[#8A8A8E]">Đang tải...</p>
                 )}
               </div>
             )}
@@ -1034,7 +1033,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
               ))
             ) : (
               <div className="p-8 text-center rounded-2xl bg-white border border-[#FFEDD1] text-xs text-[#8A8A8E]">
-                Chưa có nhóm câu hỏi nào trong phần thi này.
+                Chưa có câu hỏi.
               </div>
             )}
           </div>

@@ -178,17 +178,14 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
     <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Top Practice Plan Hero Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#FF6D3A] via-[#FF8548] to-[#FFA41B] p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-extrabold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>YouPass My Homepage • Kho 2,540+ Đề Thực Tế</span>
+            <span>My Homepage</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black">
-            Phá đảo tất cả dạng đề IELTS cùng YouPass!
+            Luyện thi IELTS
           </h2>
-          <p className="text-xs sm:text-sm text-orange-50 max-w-2xl">
-            Theo dõi mục tiêu band điểm, lịch sử làm bài và luyện trực tiếp 533 đề Reading, 707 đề Listening, 901 đề Writing & 399 chủ đề Speaking.
-          </p>
         </div>
 
         <button
@@ -196,7 +193,7 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
           onClick={() => onOpenCatalog('reading')}
           className="px-5 py-2.5 rounded-full bg-white text-[#FF6D3A] hover:bg-[#FFF8F2] font-black text-xs shadow-sm transition shrink-0"
         >
-          Vào Kho Luyện Đề →
+          Luyện đề →
         </button>
       </div>
 
@@ -207,7 +204,7 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
           <div className="flex items-center justify-between border-b border-[#ECECEC] pb-3">
             <div className="flex items-center gap-2">
               <Target className="w-5 h-5 text-[#FF6D3A]" />
-              <h3 className="font-black text-base text-[#1D1D1F]">Mục tiêu của bạn</h3>
+              <h3 className="font-black text-base text-[#1D1D1F]">Mục tiêu</h3>
             </div>
             {!isEditingGoal ? (
               <button
@@ -219,7 +216,7 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
                 className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF1E5] hover:bg-[#FFEBE0] text-[#FF6D3A] text-xs font-bold transition"
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span>Chỉnh mục tiêu</span>
+                <span>Chỉnh sửa</span>
               </button>
             ) : (
               <button
@@ -331,10 +328,7 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
       <div className="bg-white rounded-2xl border border-[#FFEDD1] p-5 shadow-2xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECECEC] pb-3">
           <div>
-            <h3 className="font-black text-base text-[#1D1D1F]">Biểu đồ “chăm chỉ” của bạn</h3>
-            <p className="text-xs text-[#8A8A8E]">
-              Theo dõi số bài đã nộp mỗi ngày across Reading, Listening, Writing & Speaking
-            </p>
+            <h3 className="font-black text-base text-[#1D1D1F]">Biểu đồ chăm chỉ</h3>
           </div>
           <div className="flex items-center gap-3 text-xs">
             <span className="flex items-center gap-1.5">
@@ -457,16 +451,13 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
         {history.length === 0 ? (
           <div className="py-10 text-center space-y-3">
             <Clock className="w-10 h-10 text-[#CBD5E1] mx-auto" />
-            <p className="text-sm font-bold text-[#1D1D1F]">Bạn chưa nộp bài tập nào trong phiên này.</p>
-            <p className="text-xs text-[#8A8A8E]">
-              Hãy chọn một đề thi trong Kho Luyện đề 4 kỹ năng, kết quả và giải thích chi tiết sẽ được lưu tại đây!
-            </p>
+            <p className="text-sm font-bold text-[#1D1D1F]">Chưa có bài làm nào</p>
             <button
               type="button"
               onClick={() => onOpenCatalog('reading')}
               className="px-5 py-2 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-bold text-xs transition"
             >
-              Khám phá kho 2,540+ đề ngay
+              Luyện đề ngay
             </button>
           </div>
         ) : (
@@ -512,7 +503,7 @@ export const YouPassHomepageDashboard: React.FC<YouPassHomepageDashboardProps> =
                         className="px-3 py-1.5 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-bold text-xs flex items-center gap-1 transition"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>Xem lại giải thích</span>
+                        <span>Xem lại</span>
                       </button>
                     )}
 

@@ -129,7 +129,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>Đề bài & Biểu đồ</span>
+              <span>Đề bài</span>
             </button>
 
             <button
@@ -142,7 +142,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Hướng dẫn Team Academic</span>
+              <span>Hướng dẫn</span>
             </button>
 
             <button
@@ -155,7 +155,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Bài mẫu & Khung Logic ({sortedFrames.length})</span>
+              <span>Bài mẫu ({sortedFrames.length})</span>
             </button>
 
             {question?.writing_graph_description && (
@@ -169,7 +169,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>Phân tích số liệu</span>
+                <span>Số liệu</span>
               </button>
             )}
           </div>
@@ -211,7 +211,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                   dangerouslySetInnerHTML={{ __html: sanitizeYouPassHtml(question.instruction) }}
                 />
               ) : (
-                <p className="text-xs text-[#8A8A8E]">Đề này chưa có bài hướng dẫn chi tiết.</p>
+                <p className="text-xs text-[#8A8A8E]">Chưa có hướng dẫn.</p>
               )}
             </div>
           )}
@@ -236,7 +236,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                 ))
               ) : (
                 <div className="p-6 text-center rounded-2xl bg-white border border-[#FFEDD1] text-xs text-[#8A8A8E]">
-                  Chưa có khung bài mẫu cho đề này.
+                  Chưa có bài mẫu.
                 </div>
               )}
             </div>
@@ -257,7 +257,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-extrabold text-[#1D1D1F]">
               <PenTool className="w-4 h-4 text-[#FF6D3A]" />
-              <span>Bài Làm Của Bạn</span>
+              <span>Bài viết</span>
             </div>
 
             <div className="flex items-center gap-2 text-xs">
@@ -276,7 +276,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
           <textarea
             value={essayText}
             onChange={(e) => onEssayChange(e.target.value)}
-            placeholder={`Bắt đầu viết bài ${isTask1 ? 'Task 1' : 'Task 2'} tại đây...\n\nGợi ý: Bạn có thể bấm tab "Hướng dẫn Team Academic" hoặc "Bài mẫu & Khung Logic" ở khung bên trái để học cấu trúc ăn điểm trước khi viết.`}
+            placeholder="Nhập bài viết tại đây..."
             className="w-full h-[320px] sm:h-[380px] p-4 rounded-2xl border border-[#CBD5E1] bg-white text-sm leading-relaxed text-[#1D1D1F] focus:border-[#FF6D3A] focus:ring-2 focus:ring-[#FF6D3A]/20 outline-hidden resize-y shadow-2xs font-sans"
           />
 
@@ -289,7 +289,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                 className="px-4 py-2 rounded-full border border-[#CBD5E1] bg-white hover:bg-[#FFF8F2] text-[#1D1D1F] font-bold text-xs flex items-center gap-1.5 transition"
               >
                 <CheckCircle2 className="w-4 h-4 text-[#13A62E]" />
-                <span>{savedNotice ? 'Đã lưu vào Lịch sử!' : 'Lưu & Nộp bài'}</span>
+                <span>{savedNotice ? 'Đã lưu' : 'Nộp bài'}</span>
               </button>
 
               <button
@@ -299,17 +299,17 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                 className="px-5 py-2 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] disabled:opacity-50 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{isEvaluating ? 'AI đang chấm bài...' : 'Chấm Điểm AI Examiner'}</span>
+                <span>{isEvaluating ? 'Đang chấm...' : 'Chấm điểm AI'}</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-[#8A8A8E]">
-              <span>Gemini API Key (tuỳ chọn):</span>
+              <span>API Key:</span>
               <input
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                placeholder="Để trống để dùng AI Server / Rubric Engine"
+                placeholder="Tuỳ chọn..."
                 className="flex-1 px-2.5 py-1 rounded-lg border border-[#ECECEC] bg-[#FFF8F2] text-xs outline-hidden"
               />
             </div>
@@ -322,7 +322,7 @@ export const YouPassWritingRoom: React.FC<YouPassWritingRoomProps> = ({
                 <div className="flex items-center gap-2">
                   <Award className="w-5 h-5 text-[#FF6D3A]" />
                   <span className="font-extrabold text-sm text-[#1D1D1F]">
-                    Kết Quả Chấm IELTS Examiner
+                    Kết quả chấm AI
                   </span>
                 </div>
                 <span className="px-3.5 py-1 rounded-full bg-[#FF6D3A] text-white font-black text-base">

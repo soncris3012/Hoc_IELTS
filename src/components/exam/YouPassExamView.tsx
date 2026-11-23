@@ -49,7 +49,6 @@ export const YouPassExamView: React.FC = () => {
     'catalog'
   );
   const [catalogSkill, setCatalogSkill] = useState<YouPassSkill>('reading');
-  const [totalTestsBadge, setTotalTestsBadge] = useState<number>(2540);
 
   // Active Exam / Speaking Data States
   const [activeQuiz, setActiveQuiz] = useState<YouPassQuizDetail | null>(null);
@@ -340,30 +339,30 @@ export const YouPassExamView: React.FC = () => {
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Luyện đề 4 kỹ năng ({totalTestsBadge.toLocaleString()}+ đề)</span>
+                <span>Luyện đề</span>
               </button>
 
               <Link
                 href="/vocab"
                 className="px-3 py-1.5 rounded-xl text-[#8A8A8E] hover:text-[#FF6D3A] hover:bg-[#FFF8F2] transition"
               >
-                Sổ Từ vựng
+                Sổ từ vựng
               </Link>
 
               <Link
                 href="/admin/import"
                 className="px-3 py-1.5 rounded-xl text-[#8A8A8E] hover:text-[#FF6D3A] hover:bg-[#FFF8F2] transition"
               >
-                Import Đề
+                Import
               </Link>
 
               <Link
                 href="/cdt"
                 className="px-3 py-1.5 rounded-xl text-[#8A8A8E] hover:text-[#1D1D1F] hover:bg-slate-100 flex items-center gap-1 transition"
-                title="Mở giao diện thi máy Cambridge Computer-Delivered IELTS cổ điển"
+                title="Mở giao diện CDT"
               >
                 <Monitor className="w-3.5 h-3.5" />
-                <span>CDT Chuẩn BGT</span>
+                <span>CDT</span>
               </Link>
             </nav>
           </div>
@@ -484,7 +483,7 @@ export const YouPassExamView: React.FC = () => {
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F8F8F8] font-semibold transition"
               >
                 <FileText className="w-3.5 h-3.5 text-[#FF6D3A]" />
-                <span className="hidden sm:inline">Note ({notesList.length})</span>
+                <span className="hidden sm:inline">Ghi chú</span>
               </button>
 
               {!isSubmitted && !isWritingQuiz && activeQuiz && (
@@ -536,14 +535,6 @@ export const YouPassExamView: React.FC = () => {
             setActiveSpeakingTopic({ topic, part });
             setViewMode('speaking');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onTotalsLoaded={(totals) => {
-            const sum =
-              (totals.reading || 533) +
-              (totals.listening || 707) +
-              (totals.writing || 901) +
-              (totals.speaking || 399);
-            setTotalTestsBadge(sum);
           }}
         />
       )}
@@ -683,8 +674,8 @@ export const YouPassExamView: React.FC = () => {
               {/* Row 2: Salmon CTA Banner — YouPass style */}
               {!isSubmitted && (
                 <div className="border-t border-[#FFD8C2] bg-[#FBC8AA]/60 px-4 py-1.5 flex items-center justify-between gap-3 text-xs">
-                  <span className="font-semibold text-[#4D2600] text-[11px]">
-                    📚 Bài đọc giải thích cực kỳ chi tiết với YouPass
+                  <span className="font-bold text-[#4D2600] text-[11px]">
+                    YouPass IELTS
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -699,7 +690,7 @@ export const YouPassExamView: React.FC = () => {
                       onClick={() => setIsConfirmModalOpen(true)}
                       className="px-3 py-1 rounded-full bg-[#FF6D3A] text-white font-bold text-[10px] hover:bg-[#ff581d] transition"
                     >
-                      Làm bài này
+                      Nộp bài
                     </button>
                   </div>
                 </div>
@@ -720,8 +711,8 @@ export const YouPassExamView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-black text-[#1D1D1F]">Hoàn thành bài tập</h3>
-              <p className="text-xs text-[#8A8A8E] mt-2 leading-relaxed">
-                Bạn đã hoàn thành {answeredCount}/{allQuestionSlots.length} câu. Xác nhận nộp bài để xem điểm, định vị câu chứa đáp án và Giải thích 4 Bước miễn phí?
+              <p className="text-xs text-[#8A8A8E] mt-1">
+                Đã làm: {answeredCount}/{allQuestionSlots.length} câu
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -737,7 +728,7 @@ export const YouPassExamView: React.FC = () => {
                 onClick={handleConfirmSubmit}
                 className="py-2.5 rounded-full bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-extrabold text-xs shadow-sm transition"
               >
-                Nộp bài & Chấm điểm
+                Nộp bài
               </button>
             </div>
           </div>
@@ -805,7 +796,7 @@ export const YouPassExamView: React.FC = () => {
                 className="w-full py-1.5 rounded-xl bg-[#FF6D3A] hover:bg-[#ff581d] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Thêm ghi chú</span>
+                <span>Thêm</span>
               </button>
             </div>
 
