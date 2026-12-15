@@ -51,6 +51,18 @@ export interface YouPassParagraphRange {
 
 export interface YouPassLocateInfo {
   paragraph_ranges?: YouPassParagraphRange[];
+  time_ranges?: { from: number; to: number };
+}
+
+export interface YouPassSpeakingVocabItem {
+  value: string;
+  meaning: string;
+}
+
+export interface YouPassSpeakingSampleAnswer {
+  idea?: string;
+  content: string;
+  vocab?: YouPassSpeakingVocabItem[];
 }
 
 export interface YouPassWritingFrameSection {
@@ -72,6 +84,7 @@ export interface YouPassQuestion {
   order: number;
   sort?: number;
   text: string;
+  description?: string | null;
   explain?: string | null;
   instruction?: string | null;
   options?: YouPassQuestionOption[] | null;
@@ -86,7 +99,8 @@ export interface YouPassQuestion {
   min_words?: number | null;
   max_words?: number | null;
   time_limit?: number | null;
-  sample_answers?: unknown;
+  audio_url?: string | null;
+  sample_answers?: YouPassSpeakingSampleAnswer[] | null;
 }
 
 export interface YouPassQuestionSet {
@@ -141,6 +155,8 @@ export interface YouPassPart {
 }
 
 export interface YouPassQuizDetail extends YouPassQuizListItem {
+  mock_test_id?: number | null;
+  mock_test_type?: number | null;
   parts?: YouPassPart[];
   questions?: YouPassQuestion[];
 }

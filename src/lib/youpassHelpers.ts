@@ -119,6 +119,20 @@ export const SPEAKING_BOOK_TYPES = [
   { id: '129', label: 'Đề giữ từ quý trước' },
 ];
 
+export const WRITING_BOOK_TYPES = [
+  { id: 'null', label: 'Tất cả nguồn' },
+  { id: '145', label: 'YouPass Collect đề thi' },
+  { id: '15', label: 'Actual Tests' },
+  { id: '138', label: 'Forecast Quý' },
+  { id: '140', label: 'IELTS Insights' },
+  { id: '14', label: 'Cambridge C10 - C20' },
+];
+
+export function getSpeakingBookTypesForPart(part: string) {
+  if (part === '1') return SPEAKING_BOOK_TYPES;
+  return SPEAKING_BOOK_TYPES.filter((it) => it.id !== '130');
+}
+
 export function formatSecondsHMS(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const h = Math.floor(safe / 3600);

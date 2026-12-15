@@ -28,12 +28,13 @@ import {
   YouPassSpeakingTopic,
 } from '@/types/youpass';
 import {
+  getSpeakingBookTypesForPart,
   getYouPassAssetUrl,
   LISTENING_QUESTION_TYPES,
   LISTENING_SECTIONS,
   READING_PASSAGES,
   READING_QUESTION_TYPES,
-  SPEAKING_BOOK_TYPES,
+  WRITING_BOOK_TYPES,
   WRITING_TASK1_TYPES,
   WRITING_TASK2_TYPES,
   WRITING_TASKS,
@@ -45,7 +46,11 @@ interface YouPassCatalogProps {
   activeSkill: YouPassSkill;
   onChangeSkill: (skill: YouPassSkill) => void;
   completedQuizIds: Set<number>;
-  onLaunchQuiz: (quizId: number, mode?: 'normal' | 'dictation') => void;
+  onLaunchQuiz: (
+    quizId: number,
+    mode?: 'normal' | 'dictation',
+    interfaceType?: 'practice' | 'exam'
+  ) => void;
   onLaunchSpeakingTopic: (topic: YouPassSpeakingTopic, part: '1' | '2' | '3') => void;
   onTotalsLoaded?: (totals: Partial<Record<YouPassSkill, number>>) => void;
 }
@@ -89,9 +94,9 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
 
   // Track exact totals across skills
   const [skillTotals, setSkillTotals] = useState({
-    reading: 533,
-    listening: 707,
-    writing: 901,
+    reading: 581,
+    listening: 757,
+    writing: 904,
     speaking: 399,
   });
 
@@ -102,9 +107,9 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
       .then((json) => {
         if (json?.totals) {
           const next = {
-            reading: json.totals.reading || 533,
-            listening: json.totals.listening || 707,
-            writing: json.totals.writingAll || 901,
+            reading: json.totals.reading || 581,
+            listening: json.totals.listening || 757,
+            writing: json.totals.writingAll || 904,
             speaking:
               (json.totals.speakingPart1 || 139) +
               (json.totals.speakingPart2 || 12) +
@@ -413,6 +418,9 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
                     onClick={() => {
                       setPartFilter(opt.id);
                       if (activeSkill === 'writing') setQTypeFilter('null');
+                      if (activeSkill === 'speaking' && opt.id !== '1' && bookTypeFilter === '130') {
+                        setBookTypeFilter('null');
+                      }
                       setPage(1);
                     }}
                     className={`w-full text-left px-3 py-1.5 rounded-xl font-semibold transition flex items-center justify-between ${
@@ -437,7 +445,12 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
                 <span>Nguồn tài liệu</span>
               </div>
               <div className="space-y-1 text-xs">
-                {(activeSkill === 'speaking' ? SPEAKING_BOOK_TYPES : YOUPASS_BOOK_TYPES).map(
+                {(activeSkill === 'speaking'
+                  ? getSpeakingBookTypesForPart(partFilter)
+                  : activeSkill === 'writing'
+                  ? WRITING_BOOK_TYPES
+                  : YOUPASS_BOOK_TYPES
+                ).map(
                   (s) => (
                     <button
                       key={s.id}
@@ -572,8 +585,8 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
               )}
             </div>
 
-            {/* Quick Cambridge Book Selector Row */}
-            {practiceMode !== 'full' && (
+            {/* Quick Cambridge Book Selector Row (Reading, Listening, Writing) */}
+            {practiceMode !== 'full' && activeSkill !== 'speaking' && (
               <div className="flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-[#F3F4F6] text-xs scrollbar-thin">
                 <span className="text-[11px] font-bold text-[#8A8A8E] shrink-0 mr-1">Cambridge:</span>
                 {[
@@ -1061,7 +1074,8 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
               onClick={() => {
                 onLaunchQuiz(
                   interfaceModalQuizId,
-                  practiceMode === 'dictation' ? 'dictation' : 'normal'
+                  practiceMode === 'dictation' ? 'dictation' : 'normal',
+                  selectedInterface
                 );
                 setInterfaceModalQuizId(null);
                 setInterfaceModalQuiz(null);
@@ -1109,7 +1123,7 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
                     onClick={() => {
                       const qid = mockDetail.quizzes.full!.id;
                       setSelectedMockItem(null);
-                      onLaunchQuiz(qid);
+                      onLaunchQuiz(qid, 'normal', 'exam');
                     }}
                     className="w-full p-3.5 rounded-2xl bg-[#FF6D3A] hover:bg-[#ff581d] text-white font-black text-xs flex items-center justify-between shadow-sm transition"
                   >
@@ -1128,7 +1142,7 @@ export const YouPassCatalog: React.FC<YouPassCatalogProps> = ({
                         type="button"
                         onClick={() => {
                           setSelectedMockItem(null);
-                          onLaunchQuiz(partObj.id);
+                          onLaunchQuiz(partObj.id, 'normal', 'practice');
                         }}
                         className="p-3 rounded-xl bg-[#FFF8F2] hover:bg-[#FFEBE0] border border-[#FFEDD1] text-left flex items-center justify-between text-xs font-bold text-[#4D2600] transition"
                       >

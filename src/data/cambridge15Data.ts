@@ -1,6 +1,7 @@
 import {
   YouPassMockTestDetail,
   YouPassMockTestGroup,
+  YouPassPart,
   YouPassQuizDetail,
   YouPassQuizListItem,
 } from '@/types/youpass';
@@ -96,7 +97,7 @@ export const CAM15_LISTENING_MOCK_GROUP: YouPassMockTestGroup = {
   ],
 };
 
-// Detailed breakdown of parts for each mock test
+// Detailed breakdown of full tests + canonical part sequences
 export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
   // Reading
   15101: {
@@ -104,6 +105,7 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Reading Test 1',
     skill_id: 1,
     quizzes: {
+      full: { id: 15111, time: 60, question_count: 40 },
       part_1: { id: 7309, time: 20, question_count: 13 }, // Nutmeg
       part_2: { id: 7310, time: 20, question_count: 13 }, // Driverless cars
       part_3: { id: 7308, time: 20, question_count: 14 }, // What is exploration?
@@ -114,8 +116,9 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Reading Test 2',
     skill_id: 1,
     quizzes: {
-      part_1: { id: 7305, time: 20, question_count: 13 }, // Extinct species
-      part_2: { id: 7307, time: 20, question_count: 13 }, // Urban engineers
+      full: { id: 15112, time: 60, question_count: 40 },
+      part_1: { id: 7307, time: 20, question_count: 13 }, // Urban engineers
+      part_2: { id: 7305, time: 20, question_count: 13 }, // Extinct species
       part_3: { id: 7306, time: 20, question_count: 14 }, // Having a laugh
     },
   },
@@ -124,6 +127,7 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Reading Test 3',
     skill_id: 1,
     quizzes: {
+      full: { id: 15113, time: 60, question_count: 40 },
       part_1: { id: 7304, time: 20, question_count: 13 }, // Henry Moore
       part_2: { id: 7303, time: 20, question_count: 13 }, // The Desolenator
       part_3: { id: 7302, time: 20, question_count: 14 }, // Fairy tales
@@ -134,8 +138,9 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Reading Test 4',
     skill_id: 1,
     quizzes: {
-      part_1: { id: 7300, time: 20, question_count: 13 }, // Silbo Gomero
-      part_2: { id: 7299, time: 20, question_count: 13 }, // Return of huarango
+      full: { id: 15114, time: 60, question_count: 40 },
+      part_1: { id: 7299, time: 20, question_count: 13 }, // Return of huarango
+      part_2: { id: 7300, time: 20, question_count: 13 }, // Silbo Gomero
       part_3: { id: 7301, time: 20, question_count: 14 }, // Big businesses
     },
   },
@@ -146,6 +151,7 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Listening Test 1',
     skill_id: 2,
     quizzes: {
+      full: { id: 15211, time: 40, question_count: 40 },
       part_1: { id: 7462, time: 10, question_count: 10 }, // Bankside Recruitment
       part_2: { id: 7463, time: 10, question_count: 10 }, // Matthews Island
       part_3: { id: 7464, time: 10, question_count: 10 }, // Birth Order
@@ -157,10 +163,11 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Listening Test 2',
     skill_id: 2,
     quizzes: {
+      full: { id: 15212, time: 40, question_count: 40 },
       part_1: { id: 7460, time: 10, question_count: 10 }, // Festival info
       part_2: { id: 7459, time: 10, question_count: 10 }, // Minster Park
-      part_3: { id: 7458, time: 10, question_count: 10 }, // Mozambique
-      part_4: { id: 7461, time: 10, question_count: 10 }, // Exploring Dickens
+      part_3: { id: 7461, time: 10, question_count: 10 }, // Exploring Dickens
+      part_4: { id: 7458, time: 10, question_count: 10 }, // Mozambique
     },
   },
   15203: {
@@ -168,6 +175,7 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Listening Test 3',
     skill_id: 2,
     quizzes: {
+      full: { id: 15213, time: 40, question_count: 40 },
       part_1: { id: 7454, time: 10, question_count: 10 }, // Employment Agency
       part_2: { id: 7455, time: 10, question_count: 10 }, // Street Play
       part_3: { id: 7457, time: 10, question_count: 10 }, // Media Coverage
@@ -179,6 +187,7 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
     title: 'Cambridge IELTS 15 - Listening Test 4',
     skill_id: 2,
     quizzes: {
+      full: { id: 15214, time: 40, question_count: 40 },
       part_1: { id: 7451, time: 10, question_count: 10 }, // Customer Satisfaction
       part_2: { id: 7450, time: 10, question_count: 10 }, // Coft Valley
       part_3: { id: 7453, time: 10, question_count: 10 }, // Refrigeration
@@ -187,43 +196,107 @@ export const CAM15_MOCK_DETAILS: Record<number, YouPassMockTestDetail> = {
   },
 };
 
+const FULL_TEST_BLUEPRINTS: Record<
+  number,
+  { mockId: number; title: string; type: number; time: number; partIds: number[] }
+> = {
+  15111: { mockId: 15101, title: 'Cambridge IELTS 15 - Full Reading Test 1', type: 9, time: 60, partIds: [7309, 7310, 7308] },
+  15112: { mockId: 15102, title: 'Cambridge IELTS 15 - Full Reading Test 2', type: 9, time: 60, partIds: [7307, 7305, 7306] },
+  15113: { mockId: 15103, title: 'Cambridge IELTS 15 - Full Reading Test 3', type: 9, time: 60, partIds: [7304, 7303, 7302] },
+  15114: { mockId: 15104, title: 'Cambridge IELTS 15 - Full Reading Test 4', type: 9, time: 60, partIds: [7299, 7300, 7301] },
+  15211: { mockId: 15201, title: 'Cambridge IELTS 15 - Full Listening Test 1', type: 10, time: 40, partIds: [7462, 7463, 7464, 7465] },
+  15212: { mockId: 15202, title: 'Cambridge IELTS 15 - Full Listening Test 2', type: 10, time: 40, partIds: [7460, 7459, 7461, 7458] },
+  15213: { mockId: 15203, title: 'Cambridge IELTS 15 - Full Listening Test 3', type: 10, time: 40, partIds: [7454, 7455, 7457, 7456] },
+  15214: { mockId: 15204, title: 'Cambridge IELTS 15 - Full Listening Test 4', type: 10, time: 40, partIds: [7451, 7450, 7453, 7452] },
+};
+
 /**
- * Return list items for Cambridge 15 filtered by skill, passage/section/task
+ * Retrieve any Cambridge 15 single quiz or assembled 40-question Full Test by ID.
+ */
+export function getCambridge15QuizById(id: string | number): YouPassQuizDetail | null {
+  const numId = Number(id);
+  const strId = String(id);
+  if (CAMBRIDGE_15_QUIZZES[strId]) {
+    return CAMBRIDGE_15_QUIZZES[strId];
+  }
+
+  const bp = FULL_TEST_BLUEPRINTS[numId];
+  if (!bp) return null;
+
+  const combinedParts: YouPassPart[] = [];
+  bp.partIds.forEach((pid, idx) => {
+    const subQuiz = CAMBRIDGE_15_QUIZZES[String(pid)];
+    const subPart = subQuiz?.parts?.[0];
+    if (subPart) {
+      combinedParts.push({
+        ...subPart,
+        passage: idx + 1,
+        title: subPart.title || subQuiz.title,
+      });
+    }
+  });
+
+  const firstSub = CAMBRIDGE_15_QUIZZES[String(bp.partIds[0])];
+  return {
+    id: numId,
+    type: bp.type,
+    mode: 0,
+    title: bp.title,
+    status: 'published',
+    time: bp.time,
+    thumbnail: firstSub?.thumbnail,
+    mock_test_id: bp.mockId,
+    mock_test_type: 1,
+    has_guided_retry: true,
+    parts: combinedParts,
+  };
+}
+
+/**
+ * Return list items for Cambridge 15 filtered by skill, passage/section/task, question type, and topic.
  */
 export function getCambridge15ListItems(
   skill: 'reading' | 'listening' | 'writing',
-  partFilter = 'null'
+  partFilter = 'null',
+  qTypeFilter = 'null',
+  topicFilter = 'null'
 ): YouPassQuizListItem[] {
-  const all = Object.values(CAMBRIDGE_15_QUIZZES);
+  const all = Object.values(CAMBRIDGE_15_QUIZZES).filter((q) => q.id !== 11882);
 
   return all
     .filter((q) => {
       if (skill === 'reading') {
         if (q.type !== 1 && q.type !== 9) return false;
-        if (partFilter !== 'null') {
-          // Part filter: 32=P1, 33=P2, 34=P3
+      } else if (skill === 'listening') {
+        if (q.type !== 2 && q.type !== 10) return false;
+      } else if (skill === 'writing') {
+        if (q.type !== 7) return false;
+      } else {
+        return false;
+      }
+
+      if (partFilter !== 'null') {
+        if (skill === 'writing') {
+          if (String(q.writing_task_type || '') !== partFilter) return false;
+        } else {
           const pTag = (q.tags || []).find((t) => t.id === Number(partFilter));
           if (!pTag) return false;
         }
-        return true;
       }
-      if (skill === 'listening') {
-        if (q.type !== 2 && q.type !== 10) return false;
-        if (partFilter !== 'null') {
-          // Part filter: 35=S1, 36=S2, 37=S3, 38=S4
-          const sTag = (q.tags || []).find((t) => t.id === Number(partFilter));
-          if (!sTag) return false;
-        }
-        return true;
+
+      if (qTypeFilter !== 'null') {
+        const qtTag = (q.tags || []).find((t) => t.id === Number(qTypeFilter));
+        if (!qtTag) return false;
       }
-      if (skill === 'writing') {
-        if (q.type !== 7) return false;
-        if (partFilter === '1' && q.writing_task_type !== 1) return false;
-        if (partFilter === '2' && q.writing_task_type !== 2) return false;
-        return true;
+
+      if (topicFilter !== 'null') {
+        const tpTag = (q.tags || []).find((t) => t.id === Number(topicFilter));
+        if (!tpTag) return false;
       }
-      return false;
+
+      return true;
     })
+    .sort((a, b) => a.title.localeCompare(b.title))
     .map((q) => ({
       id: q.id,
       type: q.type,
@@ -232,14 +305,7 @@ export function getCambridge15ListItems(
       status: q.status || 'published',
       time: q.time || (skill === 'writing' ? (q.writing_task_type === 1 ? 20 : 40) : 20),
       thumbnail: q.thumbnail,
-      tags: q.tags || [
-        { id: 14, title: 'Cambridge IELTS 15', code: 'C15' },
-        ...(skill === 'reading'
-          ? [{ id: 32, title: 'Passage', code: 'PASSAGE' }]
-          : skill === 'listening'
-          ? [{ id: 35, title: 'Section', code: 'SECTION' }]
-          : [{ id: 39, title: `Task ${q.writing_task_type || 1}`, code: 'TASK' }]),
-      ],
+      tags: q.tags || [],
       total_submitted: q.total_submitted || 1240,
       vote_count: q.vote_count || 48,
       writing_task_type: q.writing_task_type,

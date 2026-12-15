@@ -10,47 +10,11 @@ import {
   UserGoal,
 } from '@/types/ielts';
 import { mockReadingExam } from '@/data/mockReadingTest';
+import { STANDARD_VOCAB_DECK } from '@/data/standardVocabDeck';
 import { gradeExam } from '@/lib/bandCalculator';
 import { saveTestAttempt } from '@/lib/supabase';
 
-const initialVocabList: VocabItem[] = [
-  {
-    id: 'voc_1',
-    word: 'anaerobic',
-    ipa: '/ˌæn.eəˈrəʊ.bɪk/',
-    meaningVi: 'Hiếu khí / kỵ khí (môi trường không có khí oxy)',
-    contextSentence: 'Submerged timber survived due to anaerobic sediment preventing bacterial decay.',
-    status: 'learning',
-    addedAt: Date.now() - 86400000 * 2,
-  },
-  {
-    id: 'voc_2',
-    word: 'dendrochronology',
-    ipa: '/ˌden.drəʊ.krəˈnɒl.ə.dʒi/',
-    meaningVi: 'Phương pháp định tuổi cây qua vòng sinh trưởng (niên luân học)',
-    contextSentence: 'Dendrochronology enabled archaeologists to date ship timbers with seasonal precision.',
-    status: 'unlearned',
-    addedAt: Date.now() - 86400000,
-  },
-  {
-    id: 'voc_3',
-    word: 'preservation',
-    ipa: '/ˌprez.əˈveɪ.ʃən/',
-    meaningVi: 'Sự bảo tồn, giữ gìn nguyên trạng',
-    contextSentence: 'The exceptional preservation of Roman hull planks baffled maritime experts.',
-    status: 'mastered',
-    addedAt: Date.now() - 86400000 * 4,
-  },
-  {
-    id: 'voc_4',
-    word: 'distractor',
-    ipa: '/dɪˈstræk.tər/',
-    meaningVi: 'Phương án gây nhiễu, bẫy trắc nghiệm trong bài thi',
-    contextSentence: 'Recognizing distractor options is critical to securing Band 8.0+ in IELTS Reading.',
-    status: 'mastered',
-    addedAt: Date.now() - 86400000 * 5,
-  },
-];
+const initialVocabList: VocabItem[] = STANDARD_VOCAB_DECK;
 
 interface ExamState {
   candidateName: string;
@@ -97,6 +61,7 @@ interface ExamState {
 
   // Vocab Actions
   addVocab: (item: Omit<VocabItem, 'id' | 'addedAt'>) => void;
+  loadStandardDeck: () => number;
   updateVocabStatus: (id: string, status: 'unlearned' | 'learning' | 'mastered') => void;
   removeVocab: (id: string) => void;
   setVocabModal: (modal: { word: string; defaultMeaning?: string; contextSentence?: string } | null) => void;
@@ -286,6 +251,18 @@ export const useExamStore = create<ExamState>()(
         set((state) => ({
           vocabList: [newItem, ...state.vocabList.filter((v) => v.word.toLowerCase() !== item.word.toLowerCase())],
         }));
+      },
+
+      loadStandardDeck: () => {
+        const existing = get().vocabList;
+        const existingWords = new Set(existing.map((v) => v.word.toLowerCase()));
+        const additions = STANDARD_VOCAB_DECK.filter(
+          (w) => !existingWords.has(w.word.toLowerCase())
+        );
+        if (additions.length > 0) {
+          set({ vocabList: [...existing, ...additions] });
+        }
+        return additions.length;
       },
 
       updateVocabStatus: (id, status) => {

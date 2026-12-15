@@ -55,6 +55,7 @@ export const YouPassExamView: React.FC = () => {
   const [isLoadingQuiz, setIsLoadingQuiz] = useState<boolean>(false);
   const [quizLoadError, setQuizLoadError] = useState<string | null>(null);
   const [launchMode, setLaunchMode] = useState<'normal' | 'dictation'>('normal');
+  const [examInterface, setExamInterface] = useState<'practice' | 'exam'>('practice');
 
   const [activeSpeakingTopic, setActiveSpeakingTopic] = useState<{
     topic: YouPassSpeakingTopic;
@@ -151,13 +152,19 @@ export const YouPassExamView: React.FC = () => {
     quizId: number,
     options?: {
       mode?: 'normal' | 'dictation';
+      interfaceType?: 'practice' | 'exam';
       prefilledAnswers?: Record<number, string | string[]>;
       prefilledEssay?: string;
       submitted?: boolean;
     }
   ) => {
+    const nextInterface = options?.interfaceType || 'practice';
     setViewMode('exam');
     setLaunchMode(options?.mode || 'normal');
+    setExamInterface(nextInterface);
+    if (nextInterface === 'exam') {
+      setEyeProtection(false);
+    }
     setIsLoadingQuiz(true);
     setQuizLoadError(null);
     setIsSubmitted(Boolean(options?.submitted));
@@ -530,7 +537,9 @@ export const YouPassExamView: React.FC = () => {
           activeSkill={catalogSkill}
           onChangeSkill={setCatalogSkill}
           completedQuizIds={completedQuizIds}
-          onLaunchQuiz={(quizId, mode) => launchQuizById(quizId, { mode })}
+          onLaunchQuiz={(quizId, mode, interfaceType) =>
+            launchQuizById(quizId, { mode, interfaceType })
+          }
           onLaunchSpeakingTopic={(topic, part) => {
             setActiveSpeakingTopic({ topic, part });
             setViewMode('speaking');
@@ -599,7 +608,10 @@ export const YouPassExamView: React.FC = () => {
                 setIsNotesOpen(true);
               }}
               initialMode={launchMode}
-              onRetake={() => launchQuizById(activeQuiz.id, { mode: launchMode })}
+              examInterface={examInterface}
+              onRetake={() =>
+                launchQuizById(activeQuiz.id, { mode: launchMode, interfaceType: examInterface })
+              }
               onBackToCatalog={() => setViewMode('catalog')}
             />
           ) : null}

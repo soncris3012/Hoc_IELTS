@@ -9,7 +9,8 @@ import {
   Clock,
   BookOpen,
 } from 'lucide-react';
-import { mockWritingExam } from '@/data/mockWritingTest';
+import { mockWritingExams } from '@/data/mockWritingTest';
+import { sanitizeYouPassHtml } from '@/lib/youpassHelpers';
 
 interface WritingEvaluation {
   overallBand: number;
@@ -31,6 +32,7 @@ interface WritingEvaluation {
 }
 
 export default function WritingExamPage() {
+  const [selectedSetId, setSelectedSetId] = useState<string>(mockWritingExams[0].id);
   const [activeTaskNum, setActiveTaskNum] = useState<1 | 2>(1);
   const [essayText1, setEssayText1] = useState('');
   const [essayText2, setEssayText2] = useState('');
@@ -38,7 +40,9 @@ export default function WritingExamPage() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evaluationResult, setEvaluationResult] = useState<WritingEvaluation | null>(null);
 
-  const activeTask = mockWritingExam.tasks.find((t) => t.taskNumber === activeTaskNum)!;
+  const activeExamSet =
+    mockWritingExams.find((ex) => ex.id === selectedSetId) || mockWritingExams[0];
+  const activeTask = activeExamSet.tasks.find((t) => t.taskNumber === activeTaskNum)!;
   const currentText = activeTaskNum === 1 ? essayText1 : essayText2;
   const setCurrentText = (val: string) => {
     if (activeTaskNum === 1) setEssayText1(val);
@@ -98,14 +102,20 @@ export default function WritingExamPage() {
             Exam Room
           </Link>
           <div className="h-5 w-px bg-slate-300 dark:bg-zinc-700" />
-          <div>
-            <span className="font-bold text-sm text-slate-900 dark:text-white">
-              IELTS Computer-Delivered Writing Simulator
-            </span>
-            <span className="ml-2 text-xs text-slate-500">
-              60 Minutes Total • Academic Module
-            </span>
-          </div>
+          <select
+            value={selectedSetId}
+            onChange={(e) => {
+              setSelectedSetId(e.target.value);
+              setEvaluationResult(null);
+            }}
+            className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs font-bold text-slate-900 dark:text-white outline-hidden"
+          >
+            {mockWritingExams.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.shortLabel}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Task Tabs */}
@@ -163,6 +173,17 @@ export default function WritingExamPage() {
             {activeTask.prompt}
           </div>
 
+          {activeTask.chartImageUrl && (
+            <div className="p-3 bg-white dark:bg-zinc-950 rounded-xl border border-slate-200 dark:border-zinc-700">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeTask.chartImageUrl}
+                alt={activeTask.title}
+                className="w-full h-auto rounded-lg object-contain"
+              />
+            </div>
+          )}
+
           {activeTask.chartDescription && (
             <div className="p-4 bg-sky-50/60 dark:bg-sky-950/40 rounded-xl border border-sky-200 dark:border-sky-800 text-xs text-sky-950 dark:text-sky-200 font-mono whitespace-pre-line leading-relaxed">
               {activeTask.chartDescription}
@@ -173,11 +194,18 @@ export default function WritingExamPage() {
           <details className="mt-4 text-xs group">
             <summary className="font-bold text-sky-600 cursor-pointer hover:underline list-none flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
-              View Cambridge Sample Band 9.0 Model Answer
+              <span>Bài mẫu Band 8.5–9.0</span>
             </summary>
-            <div className="mt-2 p-4 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-slate-700 dark:text-zinc-200 whitespace-pre-line leading-relaxed text-xs">
-              {activeTask.sampleBand9Answer}
-            </div>
+            {activeTask.sampleHtml ? (
+              <div
+                className="mt-2 p-4 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-slate-700 dark:text-zinc-200 space-y-2 leading-relaxed text-xs"
+                dangerouslySetInnerHTML={{ __html: sanitizeYouPassHtml(activeTask.sampleHtml) }}
+              />
+            ) : (
+              <div className="mt-2 p-4 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-slate-700 dark:text-zinc-200 whitespace-pre-line leading-relaxed text-xs">
+                {activeTask.sampleBand9Answer}
+              </div>
+            )}
           </details>
         </div>
 

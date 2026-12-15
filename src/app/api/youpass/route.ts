@@ -4,17 +4,18 @@ import {
   CAM15_LISTENING_MOCK_GROUP,
   CAM15_MOCK_DETAILS,
   CAM15_READING_MOCK_GROUP,
-  CAMBRIDGE_15_QUIZZES,
   getCambridge15ListItems,
+  getCambridge15QuizById,
 } from '@/data/cambridge15Data';
 
 const API_BASE = 'https://api.youpass.vn/v1/public';
 
-// Typed wrapper over server-side offline cache
 interface InitialCacheShape {
   totals: Record<string, number>;
   tagPositions: unknown[];
   lists: Record<string, unknown>;
+  camLists?: Record<string, unknown>;
+  mockDetails?: Record<string, unknown>;
   quizzes: Record<string, unknown>;
 }
 
@@ -61,13 +62,14 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Missing or invalid quiz id' }, { status: 400 });
       }
 
-      // Check Cambridge 15 offline cache first
-      if (CAMBRIDGE_15_QUIZZES[id]) {
+      // Check Cambridge 15 offline cache (including assembled 8 full tests) first
+      const cam15Quiz = getCambridge15QuizById(id);
+      if (cam15Quiz) {
         return NextResponse.json({
           success: true,
           cached: true,
           source: 'cambridge15',
-          data: CAMBRIDGE_15_QUIZZES[id],
+          data: cam15Quiz,
         });
       }
 
@@ -75,6 +77,7 @@ export async function GET(req: NextRequest) {
       if (searchParams.get('fresh') !== '1' && initialCache.quizzes[id]) {
         return NextResponse.json({ success: true, cached: true, data: initialCache.quizzes[id] });
       }
+
       try {
         const data = await fetchUpstream(`${API_BASE}/quizzes/${id}/true/null`);
         return NextResponse.json({ success: true, data });
@@ -94,7 +97,6 @@ export async function GET(req: NextRequest) {
 
       try {
         const data = await fetchUpstream(`${API_BASE}/mock-test/4/${page}/${skill}/priority.desc`);
-        // Prepend Cambridge 15 Full Mock Test group on page 1
         if (page === 1 && data && Array.isArray(data.items)) {
           data.items = [cam15Group, ...data.items];
           data.total = (data.total || 0) + 1;
@@ -127,11 +129,22 @@ export async function GET(req: NextRequest) {
       }
       const numId = Number(id);
       if (CAM15_MOCK_DETAILS[numId]) {
-        return NextResponse.json({ success: true, data: CAM15_MOCK_DETAILS[numId] });
+        return NextResponse.json({ success: true, source: 'cambridge15', data: CAM15_MOCK_DETAILS[numId] });
       }
 
-      const data = await fetchUpstream(`${API_BASE}/mock-test/detail/${id}`);
-      return NextResponse.json({ success: true, data });
+      if (searchParams.get('fresh') !== '1' && initialCache.mockDetails?.[id]) {
+        return NextResponse.json({ success: true, cached: true, data: initialCache.mockDetails[id] });
+      }
+
+      try {
+        const data = await fetchUpstream(`${API_BASE}/mock-test/detail/${id}`);
+        return NextResponse.json({ success: true, data });
+      } catch (err) {
+        if (initialCache.mockDetails?.[id]) {
+          return NextResponse.json({ success: true, cached: true, data: initialCache.mockDetails[id] });
+        }
+        throw err;
+      }
     }
 
     if (action === 'speaking') {
@@ -205,9 +218,9 @@ export async function GET(req: NextRequest) {
     };
     const typesParam = typeCodes[skill] || '1,9';
 
-    // Fast-path: If user specifically searched for C15, return C15 items directly
-    if (search.toUpperCase() === 'C15') {
-      const c15Items = getCambridge15ListItems(skill, part);
+    // Fast-path: If user specifically filtered C15, return standardized C15 items with all filters respected
+    if (search.toUpperCase() === 'C15' && (bookType === 'null' || bookType === '14' || bookType === '153')) {
+      const c15Items = getCambridge15ListItems(skill, part, qType, topic);
       return NextResponse.json({
         success: true,
         source: 'cambridge15_fastpath',
@@ -220,13 +233,38 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // Determine cache key for first page unfiltered views
+    // Fast-path check for cached Cambridge C10-C20 unfiltered view when offline or quick lookup
+    const camCacheKey = `${search.toUpperCase()}_${skill}`;
+    if (
+      page === 1 &&
+      part === 'null' &&
+      qType === 'null' &&
+      bookType === 'null' &&
+      topic === 'null' &&
+      initialCache.camLists?.[camCacheKey] &&
+      searchParams.get('fresh') !== '1'
+    ) {
+      return NextResponse.json({
+        success: true,
+        cached: true,
+        data: initialCache.camLists[camCacheKey],
+      });
+    }
+
+    // Determine cache key for unfiltered pages
     let cacheKey: string | null = null;
-    if (!search && page === 1 && qType === 'null' && bookType === 'null' && topic === 'null') {
-      if (skill === 'reading' && part === 'null') cacheKey = 'reading_1';
-      else if (skill === 'listening' && part === 'null') cacheKey = 'listening_1';
+    if (!search && (page === 1 || page === 2) && qType === 'null' && bookType === 'null' && topic === 'null') {
+      if (skill === 'reading' && part === 'null') cacheKey = `reading_${page}`;
+      else if (skill === 'listening' && part === 'null') cacheKey = `listening_${page}`;
       else if (skill === 'writing') {
-        cacheKey = part === '1' ? 'writing_1_1' : part === '2' ? 'writing_2_1' : 'writing_all_1';
+        cacheKey =
+          part === '1'
+            ? `writing_1_${page}`
+            : part === '2'
+            ? `writing_2_${page}`
+            : page === 1
+            ? 'writing_all_1'
+            : null;
       }
     }
 
@@ -266,10 +304,10 @@ export async function GET(req: NextRequest) {
 
       const data = await fetchUpstream(url);
 
-      // If user selected "Cambridge C10 - C20" (bookType === '14') and on page 1,
-      // prepend Cambridge 15 items so they are always accessible!
+      // If user selected "Cambridge C10 - C20" (bookType === '14') and on page 1 without conflicting qType/topic,
+      // prepend standardized C15 items if not already included!
       if (bookType === '14' && page === 1 && data && Array.isArray(data.items)) {
-        const c15Items = getCambridge15ListItems(skill, part);
+        const c15Items = getCambridge15ListItems(skill, part, qType, topic);
         const existingIds = new Set(data.items.map((it: { id: number }) => it.id));
         const missingC15 = c15Items.filter((it) => !existingIds.has(it.id));
         data.items = [...missingC15, ...data.items];
@@ -278,6 +316,9 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({ success: true, data });
     } catch (err) {
+      if (initialCache.camLists?.[camCacheKey]) {
+        return NextResponse.json({ success: true, cached: true, data: initialCache.camLists[camCacheKey] });
+      }
       if (cacheKey && initialCache.lists[cacheKey]) {
         return NextResponse.json({ success: true, cached: true, data: initialCache.lists[cacheKey] });
       }

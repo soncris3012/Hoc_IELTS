@@ -47,6 +47,7 @@ interface YouPassReadingListeningRoomProps {
   onFocusQuestion: (order: number) => void;
   onAddNote: (noteText: string) => void;
   initialMode?: 'normal' | 'dictation';
+  examInterface?: 'practice' | 'exam';
   onRetake?: () => void;
   onBackToCatalog?: () => void;
 }
@@ -72,6 +73,7 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
   onFocusQuestion,
   onAddNote,
   initialMode = 'normal',
+  examInterface = 'practice',
   onRetake,
   onBackToCatalog,
 }) => {
@@ -128,8 +130,11 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
   useEffect(() => {
     if (isSubmitted) {
       setShowTranscript(true);
+    } else if (examInterface === 'exam') {
+      setShowTranscript(false);
+      setListeningTab('transcript');
     }
-  }, [isSubmitted]);
+  }, [isSubmitted, examInterface, quiz.id]);
 
   // Reset part-level dictation index when switching parts
   useEffect(() => {
@@ -666,32 +671,34 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                 )}
 
                 {/* Mode Tabs: Interactive Transcript vs Luyện Dictation */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setListeningTab('transcript')}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
-                      listeningTab === 'transcript'
-                        ? 'bg-[#FF6D3A] text-white shadow-xs'
-                        : 'bg-white border border-[#FFEDD1] text-[#4D2600] hover:bg-[#FFF8F2]'
-                    }`}
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Transcript ({dictationLines.length} câu)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setListeningTab('dictation')}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
-                      listeningTab === 'dictation'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'bg-white border border-[#FFEDD1] text-[#4D2600] hover:bg-[#FFF8F2]'
-                    }`}
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                    <span>Luyện Dictation</span>
-                  </button>
-                </div>
+                {!(examInterface === 'exam' && !isSubmitted) && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setListeningTab('transcript')}
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+                        listeningTab === 'transcript'
+                          ? 'bg-[#FF6D3A] text-white shadow-xs'
+                          : 'bg-white border border-[#FFEDD1] text-[#4D2600] hover:bg-[#FFF8F2]'
+                      }`}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Transcript ({dictationLines.length} câu)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setListeningTab('dictation')}
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+                        listeningTab === 'dictation'
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'bg-white border border-[#FFEDD1] text-[#4D2600] hover:bg-[#FFF8F2]'
+                      }`}
+                    >
+                      <Mic className="w-3.5 h-3.5" />
+                      <span>Luyện Dictation</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Transcript Panel */}
                 {listeningTab === 'transcript' && (
@@ -700,35 +707,39 @@ export const YouPassReadingListeningRoom: React.FC<YouPassReadingListeningRoomPr
                       <span className="text-xs font-bold text-[#4D2600]">
                         Transcript
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowTranscript(!showTranscript)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8F2] border border-[#FFEDD1] text-[11px] font-bold text-[#FF6D3A]"
-                      >
-                        {showTranscript ? (
-                          <>
-                            <EyeOff className="w-3 h-3" />
-                            <span>Ẩn</span>
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="w-3 h-3" />
-                            <span>Hiện</span>
-                          </>
-                        )}
-                      </button>
+                      {(examInterface !== 'exam' || isSubmitted) && (
+                        <button
+                          type="button"
+                          onClick={() => setShowTranscript(!showTranscript)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8F2] border border-[#FFEDD1] text-[11px] font-bold text-[#FF6D3A]"
+                        >
+                          {showTranscript ? (
+                            <>
+                              <EyeOff className="w-3 h-3" />
+                              <span>Ẩn</span>
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="w-3 h-3" />
+                              <span>Hiện</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
 
                     {!showTranscript ? (
                       <div className="py-8 text-center space-y-2 text-xs text-[#8A8A8E]">
                         <Headphones className="w-8 h-8 text-[#CBD5E1] mx-auto" />
-                        <button
-                          type="button"
-                          onClick={() => setShowTranscript(true)}
-                          className="px-4 py-1.5 rounded-full bg-[#FFF1E5] text-[#FF6D3A] font-bold"
-                        >
-                          Mở Transcript
-                        </button>
+                        {(examInterface !== 'exam' || isSubmitted) && (
+                          <button
+                            type="button"
+                            onClick={() => setShowTranscript(true)}
+                            className="px-4 py-1.5 rounded-full bg-[#FFF1E5] text-[#FF6D3A] font-bold"
+                          >
+                            Mở Transcript
+                          </button>
+                        )}
                       </div>
                     ) : dictationLines.length > 0 ? (
                       <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">

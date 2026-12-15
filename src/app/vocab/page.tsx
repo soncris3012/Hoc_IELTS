@@ -24,7 +24,8 @@ import { useExamStore } from '@/lib/store';
 import { VocabItem } from '@/types/ielts';
 
 export default function VocabBookPage() {
-  const { vocabList, addVocab, updateVocabStatus, removeVocab } = useExamStore();
+  const { vocabList, addVocab, loadStandardDeck, updateVocabStatus, removeVocab } = useExamStore();
+  const [deckNotice, setDeckNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'unlearned' | 'learning' | 'mastered'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -170,6 +171,17 @@ export default function VocabBookPage() {
             <PenTool className="w-3.5 h-3.5 text-sky-600" />
             <span>Writing</span>
           </Link>
+          <button
+            onClick={() => {
+              const added = loadStandardDeck();
+              setDeckNotice(added > 0 ? `+${added} từ chuẩn` : 'Đã đủ');
+              setTimeout(() => setDeckNotice(null), 2500);
+            }}
+            className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg border border-orange-300 text-orange-700 dark:text-orange-300 hover:bg-orange-50 dark:hover:bg-zinc-800 transition"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+            <span>{deckNotice || 'Nạp bộ từ chuẩn'}</span>
+          </button>
           <button
             onClick={() => setIsAddModalOpen(true)}
             className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition"

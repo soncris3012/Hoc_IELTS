@@ -145,7 +145,7 @@ export default function ClassicCdtExamRoomPage() {
           <Link
             href="/"
             className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-[11px] shadow-sm hover:brightness-110 transition ring-1 ring-orange-300"
-            title="Quay lại Kho 2,540+ đề YouPass 1:1"
+            title="Quay lại Kho đề YouPass"
           >
             <Sparkles className="w-3 h-3 text-white" />
             <span>Kho Đề YouPass</span>
